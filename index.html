@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi entreno</title>
+<meta name="theme-color" content="#111216">
+<meta name="description" content="Tu rutina diaria con temporizador, calendario y rachas.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Naranja = esfuerzo · azul = descanso · tinta = calma. Barlow Condensed para cifras y títulos. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111216);--card:light-dark(#f3f2ef,#1c1d22);--ink:light-dark(#111114,#f2f2f3);--mut:light-dark(#5f6068,#a4a6ae);--line:light-dark(#e4e3df,#2c2d33);--go:#ff5a1f;--rest:light-dark(#2340ff,#3a55ff);--calm:light-dark(#1b1c22,#25272e);--full:#ff5a1f;--cali:#12a150;--expres:#8a8d96;--act:#3a55ff}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+a.btn{min-height:44px;text-decoration:none;text-align:center}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- Cabecera y navegación ---- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 8px}
+.top h1{font-size:34px;font-weight:800}
+.streak{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 12px 4px 8px;font:800 20px "Barlow Condensed"}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:4px 8px env(safe-area-inset-bottom)}
+.nav button{display:grid;justify-items:center;gap:0;font-size:13px;font-weight:600;color:var(--mut);padding:6px 0;min-height:60px}
+.nav svg{width:24px;height:24px}
+.nav button[aria-pressed=true]{color:var(--ink)}
+.nav button[aria-pressed=true] svg{color:var(--go)}
+
+/* ---- Hoy ---- */
+.goal{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:8px;margin:6px 0 12px}
+.goal .gt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.goal b{font:800 26px "Barlow Condensed"}.goal span{color:var(--mut);font-size:14px}
+.segs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.segs i{height:8px;border-radius:4px;background:var(--line)}.segs i.on{background:var(--go)}
+.goal p{margin:0;font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 14px}
+.week button{display:grid;justify-items:center;gap:2px;padding:8px 0;border-radius:14px;background:var(--card);font-weight:600}
+.week small{font-size:13px;color:var(--mut);font-weight:400}
+.week .td{box-shadow:inset 0 0 0 2px var(--ink)}
+.week .sel{background:var(--ink);color:var(--bg)}.week .sel small{color:var(--bg)}
+.week i{width:8px;height:8px;border-radius:50%;background:transparent}
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.banner b{flex:1 1 180px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:0 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.hero{background:var(--go);color:#fff;border-radius:22px;padding:20px;display:grid;gap:10px;transition:background .3s}
+.hero.m-cali{background:var(--cali)}.hero.m-expres{background:#3b3d45}.hero.calm{background:var(--calm)}
+.hero .k{font-weight:600;opacity:.9}
+.hero h2{font-size:42px;font-weight:800}
+.hero p{margin:0;opacity:.95}
+.hero .note{background:rgba(0,0,0,.18);border-radius:12px;padding:8px 12px;font-size:15px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.2);border-radius:14px;padding:4px}
+.modes button{border-radius:10px;font-weight:600;font-size:14px;line-height:1.15;padding:6px 4px;color:#fff;opacity:.85}
+.modes button[aria-pressed=true]{background:#fff;color:#111;opacity:1}
+.big{background:#fff;color:#111;border-radius:16px;font-weight:800;font-family:"Barlow Condensed";font-size:24px;min-height:58px;margin-top:4px}
+.hero .row{display:flex;flex-wrap:wrap;gap:8px}.hero .row .big{flex:1 1 120px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:14px}
+.done-tag{background:#fff;color:#111;border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px;justify-self:start}
+.blk{margin-top:22px}
+.blk h3{font-size:22px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:3px solid var(--ink);padding-top:8px}
+.blk h3 small{font:400 14px Barlow;color:var(--mut);text-align:right}
+.ex{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.tx{display:grid;gap:2px}.ex b{font-weight:600}.ex .sp{font-family:"Barlow Condensed";font-weight:600;font-size:19px;line-height:1.1;max-width:5.6em;text-align:right}
+.ex small{color:var(--mut);font-size:14px}
+.lv{color:var(--cali);font-weight:600;font-size:14px}
+.th,.pic,.pv{display:block;background:#fff;border-radius:12px;overflow:hidden;aspect-ratio:9/8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.th img,.pic img,.pv img,.th svg,.pic svg,.pv svg{width:100%;height:100%;object-fit:contain;display:block}
+.none{visibility:hidden}
+.pic{width:min(52vw,210px,24vh);border-radius:18px}
+.pv{width:100%;border-radius:18px}
+.nx{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;text-align:left}
+.new{font:600 12px Barlow;background:var(--go);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.up{color:var(--go);font-weight:600}
+
+/* ---- Calendario ---- */
+.calbar{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.calbar h2{flex:1;font-size:26px;font-weight:800}.calbar h2::first-letter,.dayd h3::first-letter{text-transform:uppercase}
+.ic2{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--card)}
+.ic2 svg{width:20px;height:20px}
+.tog{display:flex;background:var(--card);border-radius:999px;padding:4px;margin:4px 0 8px}
+.tog button{flex:1;border-radius:999px;font-weight:600;color:var(--mut);min-height:40px}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 10px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.month .h{text-align:center;font-size:13px;color:var(--mut);font-weight:600;padding:2px 0}
+.month button{aspect-ratio:1;border-radius:12px;background:var(--card);display:grid;place-items:center;position:relative;font-weight:600;min-height:0;padding:0}
+.month button.out{opacity:.35}
+.month button.done{color:#fff}
+.month button.td{box-shadow:inset 0 0 0 2px var(--ink)}
+.month button.sel{outline:3px solid var(--go);outline-offset:1px}
+.month button em{position:absolute;bottom:4px;font-style:normal;font-size:10px;line-height:1;display:flex;gap:2px}
+.month button em i{width:5px;height:5px;border-radius:50%;background:#fff}
+.wk{display:grid;gap:6px}
+.wk button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--card);border-radius:14px;padding:10px 12px;border-left:6px solid transparent}
+.wk button.td{box-shadow:inset 0 0 0 2px var(--ink)}
+.wk button.sel{outline:3px solid var(--go);outline-offset:1px}
+.wk .dn{font:800 22px/1 "Barlow Condensed";display:grid}.wk .dn small{font:400 13px Barlow;color:var(--mut)}
+.wk .t{display:grid}.wk .t span{color:var(--mut);font-size:14px}
+.wk .st{font:600 18px "Barlow Condensed";text-align:right}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:var(--card);border-radius:16px;padding:12px}
+.stats b{display:block;font:800 clamp(26px,8vw,36px)/1.1 "Barlow Condensed"}
+.stats span{color:var(--mut);font-size:14px}
+.dayd{margin-top:14px}
+.dayd h3{font-size:22px;font-weight:800;border-top:3px solid var(--ink);padding-top:8px;margin-bottom:4px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-bottom:1px solid var(--line)}
+.hist summary{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;cursor:pointer;list-style:none;align-items:center}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary i{width:12px;height:12px;border-radius:4px;grid-row:span 2}
+.hist summary small{color:var(--mut);grid-column:2}
+.hist .d{font:600 19px "Barlow Condensed";white-space:nowrap;text-align:right}
+.det{padding:0 0 12px;display:grid;gap:4px;font-size:15px}
+.det div{display:flex;justify-content:space-between;gap:10px}.det span{color:var(--mut);text-align:right}
+.empty{background:var(--card);border-radius:16px;padding:16px;color:var(--mut);margin:8px 0}
+
+/* ---- Ajustes ---- */
+.set{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;display:grid;gap:10px}
+.set h3{font-size:24px;font-weight:800}
+.set p{margin:0;color:var(--mut);font-size:15px}
+.set .acts{display:flex;flex-wrap:wrap;gap:8px}
+.set .acts>*{flex:1 1 150px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;background:var(--bg);border-radius:12px;font-size:24px;font-weight:600}
+.stepper b{font:800 30px "Barlow Condensed";min-width:2ch;text-align:center}
+.ladr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ladr span{display:grid}.ladr small{color:var(--cali);font-weight:600}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw button{width:56px;height:32px;min-height:32px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.sw button::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.sw button[aria-checked=true]{background:var(--cali)}.sw button[aria-checked=true]::after{left:27px}
+.foot{color:var(--mut);font-size:13px;text-align:center;padding:16px 0 24px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-weight:600;z-index:30;max-width:90vw}
+
+/* ---- Entreno a pantalla completa ---- */
+#run{position:fixed;inset:0;z-index:10;display:grid;grid-template-rows:auto auto 1fr auto auto;color:#fff;background:var(--go);transition:background .35s;padding-top:env(safe-area-inset-top)}
+#run[data-m=rest]{background:var(--rest)}#run[data-m=calm]{background:var(--calm)}
+.rtop{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
+.rtop .m{flex:1;display:grid;line-height:1.2}.rtop .m b{font-weight:600}.rtop .m span,.rtop #relap{font-size:14px;opacity:.85}
+.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.16)}
+.ic svg{width:22px;height:22px}
+.rbar{height:4px;background:rgba(255,255,255,.22);margin:0 12px;border-radius:4px;overflow:hidden}.rbar i{display:block;height:100%;background:#fff;width:0}
+#rmain{overflow-y:auto;padding:14px 18px;display:grid;align-content:center;justify-items:center;text-align:center;gap:10px}
+.kick{font-weight:600;opacity:.9}
+#rmain h2{font-size:clamp(26px,7vw,40px);font-weight:800;max-width:16ch}
+.tgt{font-family:"Barlow Condensed";font-weight:800;display:flex;align-items:baseline;gap:8px}
+.tgt b{font-size:clamp(70px,20vw,110px);line-height:.9}.tgt span{font-size:24px}
+.tip{margin:0;max-width:36ch;opacity:.92}
+.app{font-size:13px;opacity:.75;margin:0}
+.lvr{margin:0;background:rgba(0,0,0,.2);border-radius:10px;padding:4px 10px;font-weight:600;font-size:14px}
+.ring{position:relative;width:min(62vw,280px,30vh);aspect-ratio:1}
+.pic.sm{width:min(34vw,130px,15vh);border-radius:14px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}.ring .bg{stroke:rgba(255,255,255,.22)}.ring .fg{stroke:#fff;stroke-linecap:round}
+.rc{position:absolute;inset:0;display:grid;place-content:center;gap:2px}
+.rc b{font:800 clamp(56px,17vw,92px)/1 "Barlow Condensed"}.rc span{font-weight:600}
+.logs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.logs label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.num{display:flex;align-items:center;background:rgba(0,0,0,.18);border-radius:14px}
+.num button{width:48px;font-size:26px;font-weight:600}
+.num input{width:62px;text-align:center;background:none;border:0;color:#fff;font:800 28px "Barlow Condensed"}
+.last{margin:0;font-size:15px;opacity:.9}
+.hint{margin:0;background:#fff;color:#111;border-radius:10px;padding:4px 10px;font-weight:600;font-size:14px}
+.next{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;max-width:420px}
+.next b{display:block;font:800 22px "Barlow Condensed"}
+.pill{background:rgba(255,255,255,.18);border-radius:999px;padding:0 16px;font-weight:600}
+.rctl{display:grid;grid-template-columns:56px 56px 1fr;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+.rctl .ic{width:56px;height:60px}
+.ok{background:#fff;color:#111;border-radius:16px;font:800 24px "Barlow Condensed";display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px}
+.ok svg{width:26px;height:26px;color:var(--go)}
+#run[data-m=rest] .ok svg{color:var(--rest)}#run[data-m=calm] .ok svg{color:var(--calm)}
+.skb{justify-self:center;text-decoration:underline;font-weight:600;opacity:.9}
+.sum{display:grid;gap:12px;justify-items:center}
+.sum .stats{width:min(100%,420px);color:var(--ink);margin:0}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:grid;place-items:end center;padding:16px}
+#modal .box{max-height:92vh;overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:20px;padding:20px;width:min(100%,440px);display:grid;gap:12px;margin-bottom:env(safe-area-inset-bottom)}
+#modal h3{font-size:28px;font-weight:800}#modal p{margin:0;color:var(--mut)}
+#modal .acts{display:grid;gap:8px}
+#modal input{font:600 18px Barlow;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pick button{border-radius:12px;background:var(--card);font-weight:600;display:flex;align-items:center;gap:8px;padding:0 12px;text-align:left}
+.pick button i{width:12px;height:12px;border-radius:4px;flex:none}
+.pick button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><h1>Mi entreno</h1><div class="streak" id="streak" title="Semanas seguidas cumpliendo tu objetivo"></div></header>
+
+<section id="vhoy">
+  <div class="goal" id="goal"></div>
+  <div class="week" id="week"></div>
+  <div id="banners"></div>
+  <article id="hero" class="hero"></article>
+  <div id="plan"></div>
+</section>
+
+<section id="vcal" hidden>
+  <div class="tog" id="calmode"><button data-cm="week" aria-pressed="false">Semana</button><button data-cm="month" aria-pressed="true">Mes</button></div>
+  <div class="calbar"><button class="ic2" data-a="calprev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="callabel"></h2><button class="ic2" data-a="calnext" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="legend" id="legend"></div>
+  <div id="calgrid"></div>
+  <div id="dayd" class="dayd"></div>
+  <div class="stats" id="cstats"></div>
+</section>
+
+<section id="vset" hidden></section>
+<p class="foot" id="foot">Tus datos se guardan solo en este móvil</p>
+</div>
+
+<nav class="nav" id="nav">
+  <button data-v="hoy" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Hoy</button>
+  <button data-v="cal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
+  <button data-v="set" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
+</nav>
+
+<div id="run" hidden data-m="go">
+<header class="rtop"><button class="ic" id="rx" aria-label="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="m"><b id="rblk"></b><span id="rpos"></span></div><span id="relap" class="cd"></span><button class="ic" id="rsnd" aria-label="Sonido"></button></header>
+<div class="rbar"><i id="rprog"></i></div>
+<main id="rmain"></main>
+<div style="display:grid;padding:0 14px"><button class="skb" id="rskip" hidden></button></div>
+<footer class="rctl" id="rctl"><button class="ic" id="rprev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2v14H7zM20 5v14L10 12z"/></svg></button><button class="ic" id="rpause" aria-label="Pausa"></button><button class="ok" id="rok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="roktx">Hecho</span></button></footer>
+</div>
+<div id="modal" hidden><div class="box" id="mbox"></div></div>
+<input type="file" id="impfile" accept="application/json,.json" hidden>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
