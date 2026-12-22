@@ -356,13 +356,13 @@ function enter(i) {
     const kg0 = cur[s.set - 1]?.kg ?? prev?.kg ?? a?.[s.set - 1]?.kg ?? a?.find(x => x && x.kg != null)?.kg ?? (e.w ? 5 : '');
     h = `<div class="kick">${kick}</div>${pic(e)}<h2>${esc(e.n)}</h2>${e.lad ? `<p class="lvr">${esc(lvTxt(e))}</p>` : ''}<div class="tgt"><b>${esc(e.reps)}</b><span>reps${e.sd ? ' ' + esc(e.sd) : ''}</span></div>${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}
     <div class="logs"><label>Reps hechas<div class="num"><button data-f="ir" data-d="-1" aria-label="Menos">−</button><input id="ir" inputmode="numeric" value="${esc(r0)}"><button data-f="ir" data-d="1" aria-label="Más">+</button></div></label>${e.w ? `<label>Kg<div class="num"><button data-f="ik" data-d="-1" aria-label="Menos">−</button><input id="ik" inputmode="decimal" value="${esc(kg0)}"><button data-f="ik" data-d="1" aria-label="Más">+</button></div></label>` : ''}</div>
-    ${a ? `<p class="last">Última vez: ${esc(lastTxt(e, a))}</p>` : ''}${goUp(e, a) ? '<p class="hint">Llegaste al máximo en todas: prueba a subir peso</p>' : ''}${ladUp(e) ? '<p class="hint">Dos sesiones al máximo: toca subir de nivel (en Ajustes)</p>' : ''}${e.app ? `<p class="app">En tu app: ${esc(e.app)}</p>` : ''}`;
+    ${a ? `<p class="last">Última vez: ${esc(lastTxt(e, a))}</p>` : ''}${goUp(e, a) ? '<p class="hint">Llegaste al máximo en todas: prueba a subir peso</p>' : ''}${ladUp(e) ? '<p class="hint">Dos sesiones al máximo: toca subir de nivel (en Ajustes)</p>' : ''}`;
   } else if (s.k === 'rest') {
     const n = R.st[i + 1];
     h = `<div class="kick">${esc(s.l)}</div>${ring}${n ? `<div class="next nx">${pic(n.e, 'th')}<span>Siguiente<b>${esc(n.e.n)}</b>${n.k === 'rep' ? esc(n.e.reps + ' reps' + (n.e.sd ? ' ' + n.e.sd : '')) : n.dur ? mmss(n.dur) : ''}${n.rd ? ' · vuelta ' + n.rd : n.of > 1 ? ' · serie ' + n.set + '/' + n.of : ''}</span></div>` : ''}<button class="pill" data-a="plus">+15 s</button>`;
   } else {
     const e = s.e;
-    h = `<div class="kick">${kick || (s.k === 'str' ? 'Estiramiento' : s.k === 'int' ? 'Intervalos' : esc(s.b.l))}</div>${pic(e, 'pic sm')}<h2>${esc(e.n)}</h2>${e.lad ? `<p class="lvr">${esc(lvTxt(e))}</p>` : ''}${ring}${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}${e.app ? `<p class="app">En tu app: ${esc(e.app)}</p>` : ''}`;
+    h = `<div class="kick">${kick || (s.k === 'str' ? 'Estiramiento' : s.k === 'int' ? 'Intervalos' : esc(s.b.l))}</div>${pic(e, 'pic sm')}<h2>${esc(e.n)}</h2>${e.lad ? `<p class="lvr">${esc(lvTxt(e))}</p>` : ''}${ring}${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}`;
   }
   $('#rmain').innerHTML = h; $('#rmain').scrollTop = 0;
   if (s.k !== 'rep' && s.k !== 'rest' && R.st[i - 1]?.k !== 'rest' && i > 0) vib(150);
@@ -416,7 +416,7 @@ function infoModal(f) {
    <h3>${esc(e.n)}</h3><p><b>${esc(f.sp)}</b>${e.tip ? ' · ' + esc(e.tip) : ''}</p>
    <a class="btn vid" href="${ytUrl(e)}" target="_blank" rel="noopener">▶ Ver vídeo de técnica</a>
    ${e.lad ? `<p><b style="color:var(--cali)">${esc(lvTxt(e))}</b>${ladUp(e) ? ' · <span class="up">toca subir de nivel</span>' : ''}</p><div class="acts"><button class="btn ghost" data-a="lv" data-k="${e.lad}" data-d="1">Subir de nivel</button></div>` : ''}
-   ${e.app ? `<p>En tu app: ${esc(e.app)}</p>` : ''}<div class="acts"><button class="btn ghost" data-a="mx">Cerrar</button></div>`);
+   <div class="acts"><button class="btn ghost" data-a="mx">Cerrar</button></div>`);
   if (!anim) return;
   Fig.mount($('#canim'), e.id);
   const tr = $('#ctrack');

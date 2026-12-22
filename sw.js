@@ -1,5 +1,5 @@
 // Service worker: funciona sin conexión y avisa los días de entreno.
-const V = 'entreno-v4';
+const V = 'entreno-v5';
 const IMGS = 'abd apert bici bulg colum extp crunch1 crunch2 crunch3 curl curl2 deadbug eli flex fondos goblet hollow paseo plancha plflex plremo pm press puente remo remou rot90 rotgoma sent step sumo wrot wsent zanc'.split(' ').map(n => 'img/' + n + '.webp');
 const SHELL = ['./', 'index.html', 'app.js', 'data.js', 'poses.js', 'anim.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', ...IMGS];
 
