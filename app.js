@@ -79,9 +79,9 @@ function spec(e) {
 
 // ---------- Dibujos ----------
 // Ilustraciones nuevas (webp). Las que aún no tienen versión nueva siguen en jpg.
-const WEBP = new Set('abd apert bici bulg crunch1 crunch2 crunch3 curl curl2 deadbug eli flex fondos goblet hollow paseo plancha plflex plremo pm press puente remo remou rot90 rotgoma sent step sumo wrot wsent zanc'.split(' '));
+const WEBP = new Set('abd apert bici bulg colum extp crunch1 crunch2 crunch3 curl curl2 deadbug eli flex fondos goblet hollow paseo plancha plflex plremo pm press puente remo remou rot90 rotgoma sent step sumo wrot wsent zanc'.split(' '));
 const IMG = {weli:'eli', eli2:'eli', elint:'eli', elsab:'eli', puentew:'puente'};
-[...WEBP, 'colum', 'extp'].forEach(k => IMG[k] = k);
+[...WEBP].forEach(k => IMG[k] = k);
 const BAND = 'stroke="#2b8fe0" stroke-width="3" fill="none" stroke-linecap="round"', ARW = 'stroke="#ff5a1f" stroke-width="3" fill="none" stroke-linecap="round"';
 const PG = {
   wsent:{d:'M59 40L84 44M60 37L50 60L70 64L66 90L76 90',h:[61,29]},
