@@ -1,7 +1,7 @@
 // Service worker: funciona sin conexión y avisa los días de entreno.
-const V = 'entreno-v1';
-const IMGS = 'abd bici colum crunch1 crunch2 crunch3 curl curl2 deadbug eli eli2 extp flex fondos goblet plancha plflex plremo pm press remo remou rot90 rotgoma sent step sumo zanc'.split(' ').map(n => 'img/' + n + '.jpg');
-const SHELL = ['./', 'index.html', 'app.js', 'data.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', ...IMGS];
+const V = 'entreno-v2';
+const IMGS = 'abd apert bici bulg crunch1 crunch2 crunch3 curl curl2 deadbug eli flex fondos goblet hollow paseo plancha plflex plremo pm press puente remo remou rot90 rotgoma sent step sumo wrot wsent zanc'.split(' ').map(n => 'img/' + n + '.webp').concat(['img/colum.jpg', 'img/extp.jpg']);
+const SHELL = ['./', 'index.html', 'app.js', 'data.js', 'poses.js', 'anim.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', ...IMGS];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

@@ -26,7 +26,9 @@ La persona usuaria escribe en español y prefiere ir paso a paso, con una pregun
   - Opciones de un ejercicio: `sets`, `reps` (texto, p. ej. `'8-12'` o `'máx'`), `t` (segundos), `rg` (rango que se muestra), `sd` (texto «por lado»), `ph` (fases de intervalos), `sdT` (tiempo por lado), `w` (pide kg), `lad` (clave de la escalera), `img`/`pg` (imagen o dibujo que usa), `nw` (etiqueta NUEVO).
 - `app.js`: lógica (vista Hoy, temporizador a pantalla completa, calendario, ajustes, rachas, copias, recordatorios). Los dibujos de línea de los ejercicios sin foto están en el objeto `PG`.
 - `sw.js`: caché sin conexión y avisos. **Al cambiar archivos, sube la versión `V`** (`entreno-v1` → `entreno-v2`…) para que los móviles reciban la actualización.
-- `img/`: fotos de la app original de la usuaria. `icons/`: iconos de la PWA.
+- `img/`: ilustraciones nuevas en `.webp` (hechas con IA, estilo «línea limpia de libro de fitness»: chico con camiseta naranja). Aún quedan en `.jpg` de la app antigua `colum` y `extp`; al recibir las nuevas, añádelas a `WEBP` en `app.js` y a `IMGS` en `sw.js`. `icons/`: iconos de la PWA.
+- `poses.js` + `anim.js`: muñeco de palo animado de la ficha (posturas inicio `a`, final `b` y opcional intermedia `m`; los estiramientos llevan clave `s_…`).
+- Ficha del ejercicio (`infoModal` en `app.js`): carrusel imagen ↔ animación (deslizar o flechas ‹ ›) y botón «Ver vídeo de técnica» (búsqueda en YouTube).
 
 Claves de localStorage: `entreno.logs` (registros), `entreno.cfg` (ajustes y niveles), `entreno.run` (entreno a medias).
 Registro: `{id, date:'YYYY-MM-DD', day, mode:'full'|'cali'|'expres'|'act', title, start, end, dur(s), n, sets:{idEjercicio:[{r,kg}|{s}]}, names, manual?}`.

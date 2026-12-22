@@ -78,8 +78,10 @@ function spec(e) {
 }
 
 // ---------- Dibujos ----------
-const IMG = {weli:'eli', elint:'eli2', elsab:'eli2', wrot:'rot90'};
-'eli eli2 rot90 rotgoma sumo plflex goblet remo plancha curl plremo sent step abd flex press fondos remou pm curl2 zanc crunch1 crunch2 colum bici extp crunch3 deadbug'.split(' ').forEach(k => IMG[k] = k);
+// Ilustraciones nuevas (webp). Las que aún no tienen versión nueva siguen en jpg.
+const WEBP = new Set('abd apert bici bulg crunch1 crunch2 crunch3 curl curl2 deadbug eli flex fondos goblet hollow paseo plancha plflex plremo pm press puente remo remou rot90 rotgoma sent step sumo wrot wsent zanc'.split(' '));
+const IMG = {weli:'eli', eli2:'eli', elint:'eli', elsab:'eli', puentew:'puente'};
+[...WEBP, 'colum', 'extp'].forEach(k => IMG[k] = k);
 const BAND = 'stroke="#2b8fe0" stroke-width="3" fill="none" stroke-linecap="round"', ARW = 'stroke="#ff5a1f" stroke-width="3" fill="none" stroke-linecap="round"';
 const PG = {
   wsent:{d:'M59 40L84 44M60 37L50 60L70 64L66 90L76 90',h:[61,29]},
@@ -109,7 +111,7 @@ const PG = {
 };
 function pic(e, c = 'pic') {
   const k = String(e.id).replace(/^s_/, ''), im = e.img || IMG[k];
-  if (im) return `<span class="${c}"><img src="img/${im}.jpg" alt="${esc(e.n)}" loading="lazy"></span>`;
+  if (im) return `<span class="${c}"><img src="img/${im}.${WEBP.has(im) ? 'webp' : 'jpg'}" alt="${esc(e.n)}" loading="lazy"></span>`;
   const p = PG[e.pg || k]; if (!p) return `<span class="${c} none"></span>`;
   return `<span class="${c}"><svg viewBox="0 0 120 100" role="img" aria-label="${esc(e.n)}"><path d="M4 92H116" stroke="#e2e2dd" stroke-width="2"/>${p.x || ''}<path d="${p.d}" fill="none" stroke="#1b1c22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${p.h[0]}" cy="${p.h[1]}" r="7" fill="#1b1c22"/></svg></span>`;
 }
@@ -404,7 +406,22 @@ function closeRun() { $('#run').hidden = true; $('#rctl').hidden = false; docume
 
 // ---------- Utilidades de interfaz ----------
 function modal(h) { $('#mbox').innerHTML = h; $('#modal').hidden = false; }
-const hideModal = () => { $('#modal').hidden = true; };
+const hideModal = () => { $('#modal').hidden = true; $('#mbox').innerHTML = ''; };
+// Ficha del ejercicio: imagen y, deslizando, el muñeco animado; botón de vídeo de técnica
+const ytUrl = e => 'https://www.youtube.com/results?search_query=' + encodeURIComponent((String(e.id).startsWith('s_') ? 'estiramiento ' : '') + e.n.replace(/ ·.*$/, '') + ' técnica correcta');
+function infoModal(f) {
+  const e = f.e, anim = window.Fig && Fig.has(e.id);
+  modal(`<div class="car"><div class="track" id="ctrack"><div class="sl">${pic(e, 'pv')}<span class="tag">Imagen</span></div>${anim ? `<div class="sl"><svg class="pv" id="canim" role="img" aria-label="Animación: ${esc(e.n)}"></svg><span class="tag">Animación</span></div>` : ''}</div>
+   ${anim ? `<button class="arr l" data-a="car" data-d="0" aria-label="Ver imagen" disabled>‹</button><button class="arr r" data-a="car" data-d="1" aria-label="Ver animación">›</button><div class="dots" aria-hidden="true"><i class="on"></i><i></i></div>` : ''}</div>
+   <h3>${esc(e.n)}</h3><p><b>${esc(f.sp)}</b>${e.tip ? ' · ' + esc(e.tip) : ''}</p>
+   <a class="btn vid" href="${ytUrl(e)}" target="_blank" rel="noopener">▶ Ver vídeo de técnica</a>
+   ${e.lad ? `<p><b style="color:var(--cali)">${esc(lvTxt(e))}</b>${ladUp(e) ? ' · <span class="up">toca subir de nivel</span>' : ''}</p><div class="acts"><button class="btn ghost" data-a="lv" data-k="${e.lad}" data-d="1">Subir de nivel</button></div>` : ''}
+   ${e.app ? `<p>En tu app: ${esc(e.app)}</p>` : ''}<div class="acts"><button class="btn ghost" data-a="mx">Cerrar</button></div>`);
+  if (!anim) return;
+  Fig.mount($('#canim'), e.id);
+  const tr = $('#ctrack');
+  tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); document.querySelectorAll('#mbox .dots i').forEach((d, j) => d.classList.toggle('on', i === j)); document.querySelectorAll('#mbox .arr').forEach(b => b.disabled = +b.dataset.d === i); }, {passive: true});
+}
 let tt; function toast(m) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
 let view = 'hoy';
 function show(v) { view = v; document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); $('#vhoy').hidden = v !== 'hoy'; $('#vcal').hidden = v !== 'cal'; $('#vset').hidden = v !== 'set'; renderAll(); scrollTo(0, 0); }
@@ -434,7 +451,8 @@ document.addEventListener('click', ev => {
   if (a === 'del') modal(`<h3>¿Borrar este registro?</h3><p>No se puede deshacer.</p><div class="acts"><button class="btn" data-a="delok" data-id="${esc(t.dataset.id)}">Borrar</button><button class="btn ghost" data-a="mx">Cancelar</button></div>`);
   if (a === 'delok') { delLog(t.dataset.id); hideModal(); renderAll(); }
   if (a === 'mx') hideModal();
-  if (a === 'info') { const f = INFO[+t.dataset.i]; if (f) { const e = f.e; modal(`${pic(e, 'pv')}<h3>${esc(e.n)}</h3><p><b>${esc(f.sp)}</b>${e.tip ? ' · ' + esc(e.tip) : ''}</p>${e.lad ? `<p><b style="color:var(--cali)">${esc(lvTxt(e))}</b>${ladUp(e) ? ' · <span class="up">toca subir de nivel</span>' : ''}</p><div class="acts"><button class="btn ghost" data-a="lv" data-k="${e.lad}" data-d="1">Subir de nivel</button></div>` : ''}${e.app ? `<p>En tu app: ${esc(e.app)}</p>` : ''}<div class="acts"><button class="btn" data-a="mx">Cerrar</button></div>`); } }
+  if (a === 'info') { const f = INFO[+t.dataset.i]; if (f) infoModal(f); }
+  if (a === 'car') { const tr = $('#ctrack'); tr && tr.scrollTo({left: +t.dataset.d * tr.clientWidth, behavior: 'smooth'}); }
   if (a === 'act') modal(`<h3>${esc(t.dataset.n)}</h3><p>¿Cuántos minutos?</p><input id="amin" inputmode="numeric" value="${t.dataset.n === 'Paseo tranquilo' ? 30 : 60}"><div class="acts"><button class="btn" data-a="actok" data-n="${esc(t.dataset.n)}">Guardar</button><button class="btn ghost" data-a="mx">Cancelar</button></div>`);
   if (a === 'actok') { const m = parseFloat($('#amin').value) || 0, now = Date.now(), dd = addDays(monday(new Date()), DN.indexOf(sel)), d = dd > new Date() ? new Date() : dd; putLog({id:'L' + now, date:ymd(d), day:sel, mode:'act', title:(sel === 'sab' ? 'Cardio largo · ' : '') + t.dataset.n, start:now - m * 60000, end:now, dur:Math.round(m * 60), n:1, sets:{}}); hideModal(); renderAll(); toast('¡Apuntado!'); }
   if (a === 'manual') manualModal();
