@@ -1,9 +1,9 @@
 // Service worker: funciona sin conexión y avisa los días de entreno.
-const V = 'entreno-v3';
+const V = 'entreno-v4';
 const IMGS = 'abd apert bici bulg colum extp crunch1 crunch2 crunch3 curl curl2 deadbug eli flex fondos goblet hollow paseo plancha plflex plremo pm press puente remo remou rot90 rotgoma sent step sumo wrot wsent zanc'.split(' ').map(n => 'img/' + n + '.webp');
 const SHELL = ['./', 'index.html', 'app.js', 'data.js', 'poses.js', 'anim.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', ...IMGS];
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'entreno-state' && k !== 'entreno-fonts').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -16,7 +16,8 @@ self.addEventListener('fetch', e => {
   }
   if (u.origin !== location.origin) return;
   // Primero la red (para recibir mejoras), si no hay conexión, la copia guardada
-  e.respondWith(fetch(e.request).then(n => { if (n.ok) { const cl = n.clone(); caches.open(V).then(c => c.put(e.request, cl)); } return n; })
+  // cache 'no-cache': pregunta siempre al servidor y evita la copia del navegador (GitHub Pages la guarda 10 min)
+  e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(n => { if (n.ok) { const cl = n.clone(); caches.open(V).then(c => c.put(e.request, cl)); } return n; })
     .catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('index.html'))));
 });
 
