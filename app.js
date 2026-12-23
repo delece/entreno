@@ -354,7 +354,7 @@ function enter(i) {
     const e = s.e, a = lastFor(e.id), cur = R.log.sets[e.id] || [], prev = cur[s.set - 2];
     const r0 = cur[s.set - 1]?.r ?? a?.[s.set - 1]?.r ?? (rmax(e) || '');
     const kg0 = cur[s.set - 1]?.kg ?? prev?.kg ?? a?.[s.set - 1]?.kg ?? a?.find(x => x && x.kg != null)?.kg ?? (e.w ? 5 : '');
-    h = `<div class="kick">${kick}</div>${pic(e)}<h2>${esc(e.n)}</h2>${e.lad ? `<p class="lvr">${esc(lvTxt(e))}</p>` : ''}<div class="tgt"><b>${esc(e.reps)}</b><span>reps${e.sd ? ' ' + esc(e.sd) : ''}</span></div>${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}
+    h = `<div class="kick">${kick}</div>${rpic(e)}<h2>${esc(e.n)}</h2>${e.lad ? `<p class="lvr">${esc(lvTxt(e))}</p>` : ''}<div class="tgt"><b>${esc(e.reps)}</b><span>reps${e.sd ? ' ' + esc(e.sd) : ''}</span></div>${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}
     <div class="logs"><label>Reps hechas<div class="num"><button data-f="ir" data-d="-1" aria-label="Menos">−</button><input id="ir" inputmode="numeric" value="${esc(r0)}"><button data-f="ir" data-d="1" aria-label="Más">+</button></div></label>${e.w ? `<label>Kg<div class="num"><button data-f="ik" data-d="-1" aria-label="Menos">−</button><input id="ik" inputmode="decimal" value="${esc(kg0)}"><button data-f="ik" data-d="1" aria-label="Más">+</button></div></label>` : ''}</div>
     ${a ? `<p class="last">Última vez: ${esc(lastTxt(e, a))}</p>` : ''}${goUp(e, a) ? '<p class="hint">Llegaste al máximo en todas: prueba a subir peso</p>' : ''}${ladUp(e) ? '<p class="hint">Dos sesiones al máximo: toca subir de nivel (en Ajustes)</p>' : ''}`;
   } else if (s.k === 'rest') {
@@ -362,12 +362,14 @@ function enter(i) {
     h = `<div class="kick">${esc(s.l)}</div>${ring}${n ? `<div class="next nx">${pic(n.e, 'th')}<span>Siguiente<b>${esc(n.e.n)}</b>${n.k === 'rep' ? esc(n.e.reps + ' reps' + (n.e.sd ? ' ' + n.e.sd : '')) : n.dur ? mmss(n.dur) : ''}${n.rd ? ' · vuelta ' + n.rd : n.of > 1 ? ' · serie ' + n.set + '/' + n.of : ''}</span></div>` : ''}<button class="pill" data-a="plus">+15 s</button>`;
   } else {
     const e = s.e;
-    h = `<div class="kick">${kick || (s.k === 'str' ? 'Estiramiento' : s.k === 'int' ? 'Intervalos' : esc(s.b.l))}</div>${pic(e, 'pic sm')}<h2>${esc(e.n)}</h2>${e.lad ? `<p class="lvr">${esc(lvTxt(e))}</p>` : ''}${ring}${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}`;
+    h = `<div class="kick">${kick || (s.k === 'str' ? 'Estiramiento' : s.k === 'int' ? 'Intervalos' : esc(s.b.l))}</div>${rpic(e, 'pic sm')}<h2>${esc(e.n)}</h2>${e.lad ? `<p class="lvr">${esc(lvTxt(e))}</p>` : ''}${ring}${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}`;
   }
   $('#rmain').innerHTML = h; $('#rmain').scrollTop = 0;
   if (s.k !== 'rep' && s.k !== 'rest' && R.st[i - 1]?.k !== 'rest' && i > 0) vib(150);
   setPause(); tick(); persist();
 }
+// Imagen del entreno: al tocarla abre la ficha (vídeo y animación); al cerrarla se vuelve al contador
+const rpic = (e, c) => `<button class="picb" data-a="rinfo" aria-label="Ver ficha de ${esc(e.n)}">${pic(e, c)}<span class="ib" aria-hidden="true">i</span></button>`;
 function setPause() { const s = R.st[R.i]; $('#rpause').innerHTML = R.paused ? IC.play : IC.pause; $('#rpause').style.visibility = s.dur ? 'visible' : 'hidden'; $('#rsnd').innerHTML = cfg.snd ? IC.on : IC.off; }
 function tick() {
   if (!R) return; const s = R.st[R.i]; $('#relap').textContent = mmss((Date.now() - R.start) / 1000);
@@ -452,6 +454,7 @@ document.addEventListener('click', ev => {
   if (a === 'delok') { delLog(t.dataset.id); hideModal(); renderAll(); }
   if (a === 'mx') hideModal();
   if (a === 'info') { const f = INFO[+t.dataset.i]; if (f) infoModal(f); }
+  if (a === 'rinfo' && R) { const s = R.st[R.i]; infoModal({e: s.e, sp: s.k === 'rep' ? s.e.reps + ' reps' + (s.e.sd ? ' ' + s.e.sd : '') : s.dur ? mmss(s.dur) : ''}); }
   if (a === 'car') { const tr = $('#ctrack'); tr && tr.scrollTo({left: +t.dataset.d * tr.clientWidth, behavior: 'smooth'}); }
   if (a === 'act') modal(`<h3>${esc(t.dataset.n)}</h3><p>¿Cuántos minutos?</p><input id="amin" inputmode="numeric" value="${t.dataset.n === 'Paseo tranquilo' ? 30 : 60}"><div class="acts"><button class="btn" data-a="actok" data-n="${esc(t.dataset.n)}">Guardar</button><button class="btn ghost" data-a="mx">Cancelar</button></div>`);
   if (a === 'actok') { const m = parseFloat($('#amin').value) || 0, now = Date.now(), dd = addDays(monday(new Date()), DN.indexOf(sel)), d = dd > new Date() ? new Date() : dd; putLog({id:'L' + now, date:ymd(d), day:sel, mode:'act', title:(sel === 'sab' ? 'Cardio largo · ' : '') + t.dataset.n, start:now - m * 60000, end:now, dur:Math.round(m * 60), n:1, sets:{}}); hideModal(); renderAll(); toast('¡Apuntado!'); }
