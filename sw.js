@@ -1,11 +1,20 @@
 // Service worker: funciona sin conexión y avisa los días de entreno.
-const V = 'entreno-v6';
+// Actualización manual: la app sirve siempre la versión aprobada (clave 'approved' en la caché 'entreno-state').
+// Una versión nueva se descarga en su propia caché, pero solo se usa cuando la usuaria toca «Buscar actualización» en Ajustes.
+const V = 'entreno-v7';
 const IMGS = 'abd apert bici bulg colum extp crunch1 crunch2 crunch3 curl curl2 deadbug eli flex fondos goblet hollow paseo plancha plflex plremo pm press puente remo remou rot90 rotgoma sent step sumo wrot wsent zanc'.split(' ').map(n => 'img/' + n + '.webp');
 const SHELL = ['./', 'index.html', 'app.js', 'data.js', 'poses.js', 'anim.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', ...IMGS];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
+const approved = async () => { const r = await (await caches.open('entreno-state')).match('approved'); return r ? r.text() : V; };
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'entreno-state' && k !== 'entreno-fonts').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const st = await caches.open('entreno-state');
+    if (!(await st.match('approved'))) await st.put('approved', new Response(V)); // primera instalación
+    const ap = await approved();
+    for (const k of await caches.keys()) if (![V, ap, 'entreno-state', 'entreno-fonts'].includes(k)) await caches.delete(k);
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
@@ -15,10 +24,13 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return;
-  // Primero la red (para recibir mejoras), si no hay conexión, la copia guardada
-  // cache 'no-cache': pregunta siempre al servidor y evita la copia del navegador (GitHub Pages la guarda 10 min)
-  e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(n => { if (n.ok) { const cl = n.clone(); caches.open(V).then(c => c.put(e.request, cl)); } return n; })
-    .catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('index.html'))));
+  // Siempre la copia de la versión aprobada; la red solo para lo que no esté guardado
+  e.respondWith((async () => {
+    const c = await caches.open(await approved()), req = e.request.mode === 'navigate' ? 'index.html' : e.request;
+    const hit = await c.match(req, {ignoreSearch: true}); if (hit) return hit;
+    try { const n = await fetch(e.request, {cache: 'no-cache'}); if (n.ok) c.put(e.request, n.clone()); return n; }
+    catch (err) { return (await caches.match(req, {ignoreSearch: true})) || caches.match('index.html'); }
+  })());
 });
 
 const pad = n => String(n).padStart(2, '0');

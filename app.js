@@ -275,6 +275,8 @@ function renderSet() {
   <div class="set"><h3>Copia de seguridad</h3><p>Tus datos viven solo en este móvil. Guarda una copia en Google Drive o envíatela; con ella lo recuperas todo en otro móvil.</p><p><b style="color:var(--ink)">Última copia:</b> ${esc(bd)} · ${logs.length} registros</p>
     <div class="acts"><button class="btn" data-a="export">Exportar copia</button><button class="btn ghost" data-a="import">Importar copia</button></div></div>
   <div class="set"><div class="sw"><span><h3>Sonido</h3></span><button role="switch" aria-checked="${cfg.snd}" data-a="snd" aria-label="Sonido"></button></div><p>Pitidos en la cuenta atrás y al cambiar de fase.</p></div>
+  <div class="set"><h3>Actualizaciones</h3><p>La app no cambia sola: solo se actualiza cuando tú lo pides aquí. Versión instalada: <b style="color:var(--ink)">${verNum(verNow)}</b></p>
+    ${verNew ? `<p><b style="color:var(--ink)">Hay una versión nueva (${verNum(verNew)}).</b></p><div class="acts"><button class="btn" data-a="updgo">Actualizar ahora</button></div>` : '<div class="acts"><button class="btn ghost" data-a="updchk">Buscar actualización</button></div>'}</div>
   ${deferredInstall ? '<div class="set"><h3>Instalar</h3><p>Añade la app a tu pantalla de inicio.</p><button class="btn" data-a="install">Instalar app</button></div>' : ''}`;
 }
 
@@ -453,6 +455,8 @@ document.addEventListener('click', ev => {
   if (a === 'del') modal(`<h3>¿Borrar este registro?</h3><p>No se puede deshacer.</p><div class="acts"><button class="btn" data-a="delok" data-id="${esc(t.dataset.id)}">Borrar</button><button class="btn ghost" data-a="mx">Cancelar</button></div>`);
   if (a === 'delok') { delLog(t.dataset.id); hideModal(); renderAll(); }
   if (a === 'mx') hideModal();
+  if (a === 'updchk') checkUpdate();
+  if (a === 'updgo') applyUpdate();
   if (a === 'info') { const f = INFO[+t.dataset.i]; if (f) infoModal(f); }
   if (a === 'rinfo' && R) { const s = R.st[R.i]; infoModal({e: s.e, sp: s.k === 'rep' ? s.e.reps + ' reps' + (s.e.sd ? ' ' + s.e.sd : '') : s.dur ? mmss(s.dur) : ''}); }
   if (a === 'car') { const tr = $('#ctrack'); tr && tr.scrollTo({left: +t.dataset.d * tr.clientWidth, behavior: 'smooth'}); }
@@ -489,9 +493,36 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 window.addEventListener('appinstalled', () => { deferredInstall = null; renderAll(); toast('¡App instalada!'); });
 let swReg = null;
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; syncSW(); setInterval(() => r.update().catch(() => {}), 36e5); }).catch(() => {});
-  let reloaded = false; const hadCtrl = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || R || !hadCtrl) return; reloaded = true; location.reload(); });
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; syncSW(); }).catch(() => {});
+  caches.open('entreno-state').then(c => c.match('approved')).then(r => r && r.text()).then(v => { if (v) { verNow = v; if (view === 'set') renderAll(); } }).catch(() => {});
+}
+// Actualización manual: solo cuando se toca «Buscar actualización» en Ajustes
+let verNow = null, verNew = null;
+const verNum = v => (v || '').replace(/\D/g, '') || '?';
+async function checkUpdate() {
+  toast('Buscando actualización…');
+  try {
+    const t = await (await fetch('sw.js', {cache: 'no-store'})).text(), latest = (t.match(/const V = '([^']+)'/) || [])[1];
+    if (!latest) throw 0;
+    verNow = await (await (await caches.open('entreno-state')).match('approved'))?.text() || verNow;
+    verNew = latest !== verNow ? latest : null;
+    toast(verNew ? 'Hay una versión nueva' : 'Ya tienes la última versión'); renderAll();
+  } catch (err) { toast('Sin conexión: prueba más tarde'); }
+}
+async function applyUpdate() {
+  if (!verNew) return; toast('Descargando la versión nueva…');
+  try {
+    const r = swReg || await navigator.serviceWorker.ready; await r.update();
+    for (let i = 0; i < 120; i++) { // espera a que la versión nueva termine de guardarse
+      if (await caches.has(verNew) && await (await caches.open(verNew)).match('app.js')) {
+        await (await caches.open('entreno-state')).put('approved', new Response(verNew));
+        for (const k of await caches.keys()) if (k.startsWith('entreno-v') && k !== verNew) await caches.delete(k);
+        return location.reload();
+      }
+      await new Promise(ok => setTimeout(ok, 250));
+    }
+    toast('No se pudo descargar. Prueba otra vez.');
+  } catch (err) { toast('Sin conexión: prueba más tarde'); }
 }
 // Estado mínimo para que el service worker pueda avisar sin abrir la app
 async function syncSW() {
