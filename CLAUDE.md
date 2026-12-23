@@ -34,6 +34,17 @@ Claves de localStorage: `entreno.logs` (registros), `entreno.cfg` (ajustes y niv
 Registro: `{id, date:'YYYY-MM-DD', day, mode:'full'|'cali'|'expres'|'act', title, start, end, dur(s), n, sets:{idEjercicio:[{r,kg}|{s}]}, names, manual?}`.
 **No cambies el formato de los datos sin migrarlo**: los datos de la usuaria solo existen en su móvil y en sus copias.
 
+## Imágenes y ficha (diciembre 2026)
+
+- Ilustraciones hechas por la usuaria con IA (chico, camiseta naranja, estilo «línea limpia de libro de fitness»), recortadas a 600×600 webp. Ya no queda ninguna foto de la app antigua (eran de otra app, se quitaron también los textos «En tu app»).
+- **Faltan imágenes** (usan el dibujo de línea de `PG`): pike, diam, burpee, pllat, remogoma, ytw, superman, mclimb y todos los estiramientos. Crunch 2 es el Crunch 1 en espejo.
+- Ficha: se abre tocando un ejercicio en la vista del día **o la imagen durante el entreno** (al cerrar vuelve al contador, que sigue corriendo).
+
+## Seguridad (decisión de la usuaria)
+
+- Se queda en GitHub (repositorio público). Tiene verificación en dos pasos (Authenticator + GitHub Mobile) y contraseña nueva. Apps con acceso: Claude (para subir cambios) y GitHub Android.
+- La app **no se actualiza sola**: después de cada cambio publicado, recuérdale Ajustes → «Buscar actualización» → «Actualizar ahora».
+
 ## Ideas pendientes o mencionadas
 
 - Probar en el móvil real (instalación, avisos, evento de Google Calendar).
